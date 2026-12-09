@@ -40,4 +40,4 @@ jobs:
             DATABASE=sqlite
           push: true
           tags: ghcr.io/opsilient/pangolin:pr4166-${{ steps.sha.outputs.short }}
-      - run: echo "Digest: ${{ steps.build.outputs.digest }}"
+      - run: echo "Digest=${{ steps.build.outputs.digest }}"
