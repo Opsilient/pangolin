@@ -6,6 +6,13 @@ on:
       ref:
         description: Upstream ref to build
         default: refs/pull/4166/head
+      arch:
+        description: Target architecture
+        type: choice
+        options:
+          - amd64
+          - arm64
+        default: arm64
 
 permissions:
   contents: read
@@ -13,7 +20,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,10 +41,10 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64
+          platforms: linux/${{ inputs.arch }}
           build-args: |
             BUILD=enterprise
             DATABASE=sqlite
           push: true
-          tags: ghcr.io/opsilient/pangolin:pr4166-${{ steps.sha.outputs.short }}
+          tags: ghcr.io/opsilient/pangolin:pr4166-${{ steps.sha.outputs.short }}${{ inputs.arch == 'arm64' && '-arm64' || '' }}
       - run: echo "Digest=${{ steps.build.outputs.digest }}"
